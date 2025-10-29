@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Publishers Management</title>
+    <link rel="stylesheet" href="cssstyle.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .publishers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .publisher-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        .publisher-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: var(--radius);
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Admin</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Back to Site</a></li>
+                    <li><a href="admin_dashboard.html">Dashboard</a></li>
+                    <li><a href="admin_messages.html">Messages</a></li>
+                    <li><a href="admin_books.html">Books</a></li>
+                    <li><a href="admin_publishers.html" class="active">Publishers</a></li>
+                    <li><a href="admin_comments.html">Comments</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Publishers Management</h1>
+                <p>Manage book publishers in your system</p>
+            </div>
+        </section>
+
+        <section class="admin-container">
+            <div style="text-align: right; margin-bottom: 2rem;">
+                <button class="btn btn-primary" onclick="openAddPublisherModal()">+ Add New Publisher</button>
+            </div>
+
+            <div id="publishers-container">
+                <!-- Publishers will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Publisher Modal -->
+    <div id="publisherModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add New Publisher</h2>
+            <form id="publisherForm">
+                <input type="hidden" id="publisherId">
+                <div class="form-group">
+                    <label for="name">Publisher Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="established">Established Year</label>
+                    <input type="number" id="established" min="1900" max="2030">
+                </div>
+                <div class="form-group">
+                    <label for="headquarters">Headquarters</label>
+                    <input type="text" id="headquarters">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Publisher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function loadPublishers() {
+            try {
+                const response = await fetch('admin_get_publishers.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayPublishers(result.publishers);
+                } else {
+                    alert('Error loading publishers: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading publishers:', error);
+                alert('Error loading publishers');
+            }
+        }
+
+        function displayPublishers(publishers) {
+            const container = document.getElementById('publishers-container');
+            
+            if (publishers.length === 0) {
+                container.innerHTML = '<div class="publisher-card">No publishers found.</div>';
+                return;
+            }
+            
+            container.innerHTML = publishers.map(publisher => `
+                <div class="publisher-card">
+                    <h3>${publisher.name}</h3>
+                    ${publisher.established ? `<p><strong>Established:</strong> ${publisher.established}</p>` : ''}
+                    ${publisher.headquarters ? `<p><strong>Headquarters:</strong> ${publisher.headquarters}</p>` : ''}
+                    ${publisher.description ? `<p>${publisher.description}</p>` : ''}
+                    <div class="publisher-actions">
+                        <button class="btn btn-primary" onclick="editPublisher(${publisher.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deletePublisher(${publisher.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddPublisherModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Publisher';
+            document.getElementById('publisherForm').reset();
+            document.getElementById('publisherId').value = '';
+            document.getElementById('publisherModal').style.display = 'block';
+        }
+
+        function editPublisher(publisherId) {
+            // Load publisher data and open modal
+            fetch(`admin_get_publisher.php?id=${publisherId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const publisher = result.publisher;
+                        document.getElementById('modalTitle').textContent = 'Edit Publisher';
+                        document.getElementById('publisherId').value = publisher.id;
+                        document.getElementById('name').value = publisher.name;
+                        document.getElementById('established').value = publisher.established || '';
+                        document.getElementById('headquarters').value = publisher.headquarters || '';
+                        document.getElementById('description').value = publisher.description || '';
+                        document.getElementById('publisherModal').style.display = 'block';
+                    }
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('publisherModal').style.display = 'none';
+        }
+
+        function deletePublisher(publisherId) {
+            if (!confirm('Are you sure you want to delete this publisher?')) return;
+            
+            fetch(`admin_delete_publisher.php?id=${publisherId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert('Publisher deleted successfully');
+                        loadPublishers();
+                    } else {
+                        alert('Error deleting publisher: ' + result.message);
+                    }
+                });
+        }
+
+        document.getElementById('publisherForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: document.getElementById('publisherId').value,
+                name: document.getElementById('name').value.trim(),
+                established: document.getElementById('established').value ? parseInt(document.getElementById('established').value) : null,
+                headquarters: document.getElementById('headquarters').value.trim(),
+                description: document.getElementById('description').value.trim()
+            };
+            
+            if (!formData.name) {
+                alert('Publisher name is required');
+                return;
+            }
+            
+            try {
+                const response = await fetch('admin_save_publisher.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Publisher saved successfully!');
+                    closeModal();
+                    loadPublishers();
+                } else {
+                    alert('Error saving publisher: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error saving publisher:', error);
+                alert('Error saving publisher');
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('publisherModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPublishers);
+    </script>
+</body>
+</html>

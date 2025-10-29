@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - BookHub Australia</title>
+  <link rel="stylesheet" href="cssstyle.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tiny helpers specific to this page */
+    .input-row{position:relative}
+    .toggle-pass{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:.9rem;cursor:pointer;user-select:none;opacity:.8}
+    .toggle-pass:hover{opacity:1}
+    .help{color:var(--secondary);font-size:.85rem;margin-top:.25rem}
+    .error{color:#ef4444;font-size:.85rem;margin-top:.25rem;display:none}
+    .ok{color:#10b981}
+    .strength{height:8px;border-radius:6px;background:#e5e7eb;overflow:hidden;margin-top:.5rem}
+    .strength>span{display:block;height:100%;width:0;transition:all 0.3s ease}
+    .s-1{background:#ef4444}
+    .s-2{background:#f59e0b}
+    .s-3{background:#10b981}
+    .auth-button:disabled{opacity:.6;cursor:not-allowed;transform:none !important}
+    .inline{display:flex;align-items:center;gap:.5rem}
+    .server-message{margin-top:1rem;padding:.75rem;border-radius:var(--radius);text-align:center}
+    .server-success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+    .server-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+  </style>
+</head>
+<body>
+<header>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo"><h2>BookHub Australia</h2></div>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="top10.html">Top 10 Books</a></li>
+        <li><a href="online.html">Online Books</a></li>
+        <li><a href="printed.html">Printed Books</a></li>
+        <li><a href="publishers.html">Publishers</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li id="auth-links"><!-- populated by JS --></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="page-header">
+    <div class="container">
+      <h1>Join BookHub Australia</h1>
+      <p>Create your account to access exclusive features and join our reading community</p>
+    </div>
+  </section>
+
+  <section class="auth-section">
+    <div class="container">
+      <div class="auth-container">
+        <div class="auth-form">
+          <h2>Create Your Account</h2>
+
+          <form id="registerForm" novalidate>
+            <!-- Full name -->
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" placeholder="Enter your full name" required />
+              <div class="error" id="err-fullName">Full name is required</div>
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+              <label for="username">Username *</label>
+              <div class="input-row">
+                <input type="text" id="username" placeholder="Choose a username" required />
+              </div>
+              <small class="help">Must be 3–20 characters (letters, numbers, underscore)</small>
+              <div class="error" id="err-username">Invalid or already used username</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <div class="input-row">
+                <input type="email" id="email" placeholder="Enter your email" required />
+              </div>
+              <div class="error" id="err-email">Please enter a valid email</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <label for="password">Password *</label>
+              <div class="input-row">
+                <input type="password" id="password" placeholder="Create a password" required />
+                <span class="toggle-pass" data-target="password">Show</span>
+              </div>
+              <small class="help">At least 8 chars with uppercase, lowercase, and a number</small>
+              <div class="strength" aria-hidden="true"><span id="strengthBar"></span></div>
+              <div class="error" id="err-password">Password is too weak</div>
+            </div>
+
+            <!-- Confirm -->
+            <div class="form-group">
+              <label for="confirmPassword">Confirm Password *</label>
+              <div class="input-row">
+                <input type="password" id="confirmPassword" placeholder="Confirm your password" required />
+                <span class="toggle-pass" data-target="confirmPassword">Show</span>
+              </div>
+              <div class="error" id="err-confirm">Passwords do not match</div>
+            </div>
+
+            <!-- Terms -->
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="terms" />
+              <label for="terms">I agree to the <a href="#" class="link">Terms of Service</a> and <a href="#" class="link">Privacy Policy</a></label>
+            </div>
+            <div class="error" id="err-terms">You must accept the Terms</div>
+
+            <!-- Newsletter -->
+            <div class="form-group checkbox-group">
+              <input type="checkbox" id="newsletter" />
+              <label for="newsletter">Send me updates about new books and features</label>
+            </div>
+
+            <button type="submit" class="auth-button" id="submitBtn" disabled>Create Account</button>
+          </form>
+
+          <div class="auth-links">
+            <p>Already have an account? <a href="login.html" class="link">Sign in here</a></p>
+          </div>
+
+          <div id="serverMsg"></div>
+        </div>
+      </div>
+
+      <!-- Page Number -->
+      <div class="page-number"><p>Registration Page</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+// ========== AUTHENTICATION FUNCTIONS ==========
+function updateAuthLinks() {
+    const authLinksContainer = document.getElementById('auth-links');
+    if (!authLinksContainer) return;
+
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (user) {
+        // User is logged in
+        authLinksContainer.innerHTML = `
+            <span style="color: var(--primary); margin-right: 1rem;">Welcome, ${user.username}</span>
+            <a href="#" id="logout-link" class="login-btn">Logout</a>
+        `;
+        
+        // Add logout event listener
+        const logoutLink = document.getElementById('logout-link');
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                await logout();
+            });
+        }
+    } else {
+        // User is not logged in
+        authLinksContainer.innerHTML = `
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="login-btn">Register</a>
+        `;
+    }
+}
+
+async function logout() {
+    try {
+        // Call logout API if available
+        try {
+            await fetch('logout.php', { method: 'POST' });
+        } catch (e) {
+            console.log('Logout API not available');
+        }
+        
+        localStorage.removeItem('user');
+        updateAuthLinks();
+        window.location.href = 'index.html';
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+}
+
+// ========== API FUNCTIONS ==========
+async function apiRequest(endpoint, options = {}) {
+    try {
+        console.log(`Making API request to: ${endpoint}`);
+        const response = await fetch(endpoint, {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            credentials: 'include',
+            ...options
+        });
+        
+        // First, get the response text
+        const responseText = await response.text();
+        console.log('Raw response:', responseText);
+        
+        // Try to parse as JSON
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch (parseError) {
+            console.error('JSON parse error:', parseError);
+            throw new Error('Invalid JSON response from server: ' + responseText);
+        }
+        
+        return data;
+    } catch (error) {
+        console.error('API request failed:', error);
+        return { 
+            success: false, 
+            message: error.message || 'Network error occurred' 
+        };
+    }
+}
+
+async function registerUser(userData) {
+    console.log('Sending registration data:', userData);
+    return await apiRequest('register.php', {
+        method: 'POST',
+        body: JSON.stringify(userData)
+    });
+}
+
+// ========== VALIDATION FUNCTIONS ==========
+function validUsername(v) { 
+    return /^[a-zA-Z0-9_]{3,20}$/.test(v); 
+}
+
+function validEmail(v) { 
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); 
+}
+
+function passwordScore(p) {
+    let s = 0;
+    if (p.length >= 8) s++;
+    if (/[A-Z]/.test(p)) s++;
+    if (/[a-z]/.test(p)) s++;
+    if (/[0-9]/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return Math.min(3, Math.floor(s));
+}
+
+function renderStrength(score) {
+    const bar = document.getElementById('strengthBar');
+    if (!bar) return;
+    
+    const widths = ['0%', '33%', '66%', '100%'];
+    const colors = ['', 's-1', 's-2', 's-3'];
+    
+    bar.className = colors[score] || '';
+    bar.style.width = widths[score] || '0%';
+}
+
+function showError(id, show) {
+    const errorEl = document.getElementById(id);
+    if (errorEl) {
+        errorEl.style.display = show ? 'block' : 'none';
+    }
+}
+
+function showServerMessage(message, isSuccess = false) {
+    const serverMsg = document.getElementById('serverMsg');
+    if (!serverMsg) return;
+    
+    if (message) {
+        serverMsg.innerHTML = `
+            <div class="server-message ${isSuccess ? 'server-success' : 'server-error'}">
+                ${isSuccess ? '✅' : '❌'} ${message}
+            </div>
+        `;
+    } else {
+        serverMsg.innerHTML = '';
+    }
+}
+
+// ========== FORM VALIDATION ==========
+function validateAll() {
+    const fullName = document.getElementById('fullName').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const terms = document.getElementById('terms').checked;
+
+    let isValid = true;
+
+    // Full name validation
+    const nameValid = fullName.length > 0;
+    showError('err-fullName', !nameValid);
+    isValid = isValid && nameValid;
+
+    // Username validation
+    const usernameValid = validUsername(username);
+    showError('err-username', !usernameValid);
+    isValid = isValid && usernameValid;
+
+    // Email validation
+    const emailValid = validEmail(email);
+    showError('err-email', !emailValid);
+    isValid = isValid && emailValid;
+
+    // Password validation
+    const score = passwordScore(password);
+    renderStrength(score);
+    const passwordValid = password.length >= 8 && /[A-Z]/.test(password) && 
+                         /[a-z]/.test(password) && /[0-9]/.test(password);
+    showError('err-password', !passwordValid);
+    isValid = isValid && passwordValid;
+
+    // Confirm password validation
+    const confirmValid = password === confirmPassword && password.length > 0;
+    showError('err-confirm', !confirmValid);
+    isValid = isValid && confirmValid;
+
+    // Terms validation
+    showError('err-terms', !terms);
+    isValid = isValid && terms;
+
+    // Update submit button
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) {
+        submitBtn.disabled = !isValid;
+    }
+
+    return isValid;
+}
+
+// ========== PASSWORD TOGGLE ==========
+function setupPasswordToggle() {
+    document.querySelectorAll('.toggle-pass').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            const target = document.getElementById(toggle.dataset.target);
+            if (!target) return;
+            
+            const isPwd = target.type === 'password';
+            target.type = isPwd ? 'text' : 'password';
+            toggle.textContent = isPwd ? 'Hide' : 'Show';
+        });
+    });
+}
+
+// ========== FORM SUBMISSION ==========
+function setupFormSubmission() {
+    const form = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (!form || !submitBtn) {
+        console.error('Form or submit button not found!');
+        return;
+    }
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        console.log('Form submission started');
+        
+        // Clear previous server messages
+        showServerMessage('');
+        
+        if (!validateAll()) {
+            showServerMessage('Please fix the validation errors before submitting.', false);
+            return;
+        }
+
+        // Get form data
+        const fullName = document.getElementById('fullName').value.trim();
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const newsletter = document.getElementById('newsletter').checked;
+
+        // Disable button and show loading state
+        submitBtn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Creating Account...';
+
+        const userData = {
+            full_name: fullName,
+            username: username,
+            email: email,
+            password: password,
+            confirm_password: confirmPassword,
+            newsletter: newsletter
+        };
+
+        console.log('Sending registration request...', userData);
+
+        try {
+            const result = await registerUser(userData);
+            console.log('Registration result:', result);
+
+            if (result.success) {
+                showServerMessage('Registration successful! Redirecting to login...', true);
+                
+                // Store user data in localStorage
+                if (result.user) {
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                }
+                
+                // Redirect after short delay
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                
+            } else {
+                const errorMessage = result.errors ? result.errors.join(', ') : result.message;
+                showServerMessage('Registration failed: ' + errorMessage, false);
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            showServerMessage('Registration error: ' + error.message, false);
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        }
+    });
+}
+
+// ========== EVENT LISTENERS SETUP ==========
+function setupEventListeners() {
+    // Real-time validation on input
+    const inputs = ['fullName', 'username', 'email', 'password', 'confirmPassword'];
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', validateAll);
+        }
+    });
+
+    // Real-time validation on checkbox change
+    document.getElementById('terms').addEventListener('change', validateAll);
+    document.getElementById('newsletter').addEventListener('change', validateAll);
+}
+
+// ========== INITIALIZATION ==========
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Initializing registration page...');
+    
+    // Initialize all components
+    updateAuthLinks();
+    setupPasswordToggle();
+    setupEventListeners();
+    setupFormSubmission();
+    
+    // Initial validation
+    validateAll();
+    
+    console.log('Registration page initialized successfully');
+});
+
+// ========== ERROR HANDLING ==========
+window.addEventListener('error', function(e) {
+    console.error('Global error:', e.error);
+});
+
+// Handle unhandled promise rejections
+window.addEventListener('unhandledrejection', function(e) {
+    console.error('Unhandled promise rejection:', e.reason);
+});
+</script>
+</body>
+</html>

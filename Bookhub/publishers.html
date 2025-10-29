@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Publishers - BookHub Australia</title>
+    <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="top10.html">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html">Printed Books</a></li>
+                    <li><a href="publishers.html" class="active">Publishers</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Top Publishers (2020-2025)</h1>
+                <p>Leading book publishers in Australia</p>
+            </div>
+        </section>
+
+        <section class="publishers-section">
+            <div class="container">
+                <div class="publishers-list" id="publishers-container">
+                    <!-- Publishers loaded by JavaScript -->
+                </div>
+
+                <!-- Page Number -->
+                <div class="page-number">
+                    <p>Page: 5 of 8</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+        </div>
+    </footer>
+
+      <script src="jsscript.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPublishers();
+            updateAuthLinks();
+        });
+    </script>
+</body>
+</html>

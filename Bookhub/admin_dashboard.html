@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="cssstyle.css">
+    <style>
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .stat-books { color: var(--primary); }
+        .stat-messages { color: var(--success); }
+        .stat-comments { color: var(--accent); }
+        .stat-publishers { color: var(--secondary); }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .logout-btn {
+            color: #dc2626 !important;
+            font-weight: 600;
+        }
+        .logout-btn:hover {
+            background: #dc2626 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Admin</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Back to Site</a></li>
+                    <li><a href="admin_dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="admin_messages.html">Messages</a></li>
+                    <li><a href="admin_books.html">Books</a></li>
+                    <li><a href="admin_publishers.html">Publishers</a></li>
+                    <li><a href="admin_comments.html">Comments</a></li>
+                    <li><a href="admin_reset_password.html">Reset Password</a></li>
+                    <li><a href="#" onclick="adminLogout()" class="logout-btn">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Admin Dashboard</h1>
+                <p>Manage your BookHub website</p>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-number stat-books" id="total-books">0</div>
+                    <div>Total Books</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number stat-messages" id="total-messages">0</div>
+                    <div>Total Messages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number stat-comments" id="total-comments">0</div>
+                    <div>Total Comments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number stat-publishers" id="total-publishers">0</div>
+                    <div>Total Publishers</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <a href="admin_books.html" class="action-card">
+                    <h3>📚 Manage Books</h3>
+                    <p>Add, edit or remove books</p>
+                </a>
+                <a href="admin_messages.html" class="action-card">
+                    <h3>📩 View Messages</h3>
+                    <p>Check customer inquiries</p>
+                </a>
+                <a href="admin_comments.html" class="action-card">
+                    <h3>💬 Moderate Comments</h3>
+                    <p>Manage user comments</p>
+                </a>
+                <a href="admin_publishers.html" class="action-card">
+                    <h3>🏢 Manage Publishers</h3>
+                    <p>Add or edit publishers</p>
+                </a>
+                <a href="admin_reset_password.html" class="action-card">
+                    <h3>🔐 Reset Password</h3>
+                    <p>Change your admin password</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('admin_get_stats.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('total-books').textContent = result.stats.total_books;
+                    document.getElementById('total-messages').textContent = result.stats.total_messages;
+                    document.getElementById('total-comments').textContent = result.stats.total_comments;
+                    document.getElementById('total-publishers').textContent = result.stats.total_publishers;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function adminLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    const response = await fetch('admin_logout.php');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        window.location.href = 'admin_login.html';
+                    }
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    window.location.href = 'admin_login.html';
+                }
+            }
+        }
+
+        // Simple auth check - if not logged in, redirect to login
+        function checkAuth() {
+            // If no session, redirect to login
+            fetch('admin_check.php')
+                .then(response => response.json())
+                .then(result => {
+                    if (!result.success) {
+                        window.location.href = 'admin_login.html';
+                    }
+                })
+                .catch(error => {
+                    console.log('Auth check failed, but continuing...');
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

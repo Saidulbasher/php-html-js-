@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHub Australia - Best Selling Books 2020-2025</title>
+    <link rel="stylesheet" href="cssstyle.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="top10.html">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html">Printed Books</a></li>
+                    <li><a href="publishers.html">Publishers</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+  
+
+        <section class="features">
+            <div class="container">
+                <h2 class="fade-in">What We Offer</h2>
+                <div class="features-grid">
+                    <div class="feature-card slide-in">
+                        <h3>📊 Comprehensive Data</h3>
+                        <p>Accurate bestseller lists from trusted sources with real-time updates</p>
+                    </div>
+                    <div class="feature-card slide-in">
+                        <h3>💬 Community Reviews</h3>
+                        <p>Share and read opinions from fellow readers worldwide</p>
+                    </div>
+                    <div class="feature-card slide-in">
+                        <h3>📈 Updated Regularly</h3>
+                        <p>Latest trends and popular books with weekly updates</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="recent-books">
+            <div class="container">
+                <h2 class="fade-in">Recent Best Sellers</h2>
+
+                <!-- JS will load books here automatically -->
+                <div class="books-grid" id="recent-books"></div>
+
+               
+                </div>
+            </div>
+        </section>
+
+        <div class="page-number fade-in">
+            <p>Page: 1 of 8</p>
+        </div>
+    </main>
+<section class="comments-section" id="comments-section">
+            <div class="container">
+                <h3>Reader Comments</h3>
+                <div id="comments-container">
+                    <!-- Comments loaded by JavaScript -->
+                </div>
+                <form id="comment-form" class="comment-form" style="display: none;">
+                    <textarea placeholder="Share your thoughts about our book collection..." required id="comment-text"></textarea>
+                    <div class="rating-section">
+                        <label>Rating (optional):</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5-home" name="rating" value="5">
+                            <label for="star5-home">★</label>
+                            <input type="radio" id="star4-home" name="rating" value="4">
+                            <label for="star4-home">★</label>
+                            <input type="radio" id="star3-home" name="rating" value="3">
+                            <label for="star3-home">★</label>
+                            <input type="radio" id="star2-home" name="rating" value="2">
+                            <label for="star2-home">★</label>
+                            <input type="radio" id="star1-home" name="rating" value="1">
+                            <label for="star1-home">★</label>
+                        </div>
+                    </div>
+                    <button type="submit">Post Comment</button>
+                </form>
+                <div id="login-prompt" class="login-prompt">
+                    <p>Please <a href="login.html">login</a> to post comments</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-number fade-in">
+            <p>Page: 1 of 8</p>
+        </div>
+    </main>
+
+
+       <footer>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+            <div>
+                <a href="admin_dashboard.html" style="color: var(--accent); text-decoration: none; font-weight: 600;">
+                    📊 Admin Panel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    </footer>
+
+       <script src="jsscript.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecentBooks();
+            loadComments('home');
+            updateAuthLinks();
+            setupCommentForm();
+        });
+    </script>
+</body>
+</html>

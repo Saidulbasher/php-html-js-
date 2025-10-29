@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printed Best Selling Books - BookHub Australia</title>
+    <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="top10.html">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html" class="active">Printed Books</a></li>
+                    <li><a href="publishers.html">Publishers</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Printed Best Selling Books (2020-2025)</h1>
+                <p>Most popular physical books in Australia</p>
+            </div>
+        </section>
+
+        <section class="books-section">
+            <div class="container">
+                <div class="books-grid" id="printed-books">
+                    <!-- Printed books loaded by JavaScript -->
+                </div>
+
+                <div class="comments-section" id="comments-section">
+                    <h3>Reader Comments</h3>
+                    <div id="comments-container">
+                        <!-- Comments loaded by JavaScript -->
+                    </div>
+                    <form id="comment-form" class="comment-form" style="display: none;">
+                        <textarea placeholder="Share your thoughts about printed books..." required id="comment-text"></textarea>
+                        <div class="rating-section">
+                            <label>Rating (optional):</label>
+                            <div class="star-rating">
+                                <input type="radio" id="star5-printed" name="rating" value="5">
+                                <label for="star5-printed">★</label>
+                                <input type="radio" id="star4-printed" name="rating" value="4">
+                                <label for="star4-printed">★</label>
+                                <input type="radio" id="star3-printed" name="rating" value="3">
+                                <label for="star3-printed">★</label>
+                                <input type="radio" id="star2-printed" name="rating" value="2">
+                                <label for="star2-printed">★</label>
+                                <input type="radio" id="star1-printed" name="rating" value="1">
+                                <label for="star1-printed">★</label>
+                            </div>
+                        </div>
+                        <button type="submit">Post Comment</button>
+                    </form>
+                    <div id="login-prompt" class="login-prompt">
+                        <p>Please <a href="login.html">login</a> to post comments</p>
+                    </div>
+                </div>
+
+                <!-- Page Number -->
+                <div class="page-number">
+                    <p>Page: 4 of 8</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+        </div>
+    </footer>
+
+<script src="jsscript.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPrintedBooks();
+            loadComments('printed');
+            updateAuthLinks();
+        });
+    </script>
+</body>
+</html>

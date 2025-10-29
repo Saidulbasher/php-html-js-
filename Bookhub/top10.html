@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 Best Selling Books - BookHub Australia</title>
+    <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="top10.html" class="active">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html">Printed Books</a></li>
+                    <li><a href="publishers.html">Publishers</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Top 10 Best Selling Books (2020-2025)</h1>
+                <p>Australia's most popular books across all categories</p>
+            </div>
+        </section>
+
+        <section class="books-section">
+            <div class="container">
+                <div class="filter-options">
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="fiction">Fiction</option>
+                        <option value="non-fiction">Non-Fiction</option>
+                        <option value="crime">Crime</option>
+                        <option value="romance">Romance</option>
+                        <option value="thriller">Thriller</option>
+                        <option value="memoir">Memoir</option>
+                        <option value="sci-fi">Sci-Fi</option>
+                        <option value="fantasy">Fantasy</option>
+                        <option value="mystery">Mystery</option>
+                        <option value="historical fiction">Historical Fiction</option>
+                    </select>
+                    <select id="yearFilter">
+                        <option value="all">All Years</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                        <option value="2020">2020</option>
+                    </select>
+                </div>
+
+                <div class="books-ranking" id="top10-books">
+                    <!-- Books loaded by JavaScript -->
+                </div>
+
+                <div class="comments-section" id="comments-section">
+                    <h3>Reader Comments</h3>
+                    <div id="comments-container">
+                        <!-- Comments loaded by JavaScript -->
+                    </div>
+                    <form id="comment-form" class="comment-form" style="display: none;">
+                        <textarea placeholder="Share your thoughts..." required id="comment-text"></textarea>
+                        <div class="rating-section">
+                            <label>Rating (optional):</label>
+                            <div class="star-rating">
+                                <input type="radio" id="star5" name="rating" value="5">
+                                <label for="star5">★</label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4">★</label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3">★</label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2">★</label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1">★</label>
+                            </div>
+                        </div>
+                        <button type="submit">Post Comment</button>
+                    </form>
+                    <div id="login-prompt" class="login-prompt">
+                        <p>Please <a href="login.html">login</a> to post comments</p>
+                    </div>
+                </div>
+
+                <!-- Page Number -->
+                <div class="page-number">
+                    <p>Page: 2 of 8</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="jsscript.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTop10Books();
+            loadComments('top10');
+            updateAuthLinks();
+            setupCommentForm();
+            setupFilters();
+        });
+
+        function setupFilters() {
+            const categoryFilter = document.getElementById('categoryFilter');
+            const yearFilter = document.getElementById('yearFilter');
+
+            categoryFilter.addEventListener('change', loadTop10Books);
+            yearFilter.addEventListener('change', loadTop10Books);
+        }
+    </script>
+</body>
+</html>

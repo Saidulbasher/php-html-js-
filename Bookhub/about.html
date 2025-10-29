@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - BookHub Australia</title>
+    <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="top10.html">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html">Printed Books</a></li>
+                    <li><a href="publishers.html">Publishers</a></li>
+                    <li><a href="about.html" class="active">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>About BookHub Australia</h1>
+            </div>
+        </section>
+
+        <section class="about-content">
+            <div class="container">
+                <h2>Our Mission</h2>
+                <p>Providing accurate and comprehensive bestseller information for Australian readers since 2024.</p>
+                
+                <h2>What We Do</h2>
+                <p>We aggregate data from trusted sources to bring you the most accurate bestseller lists across various categories and formats.</p>
+                
+                <h2>Team Members</h2>
+                <div class="team-grid">
+                    <div class="team-member">
+                        <h3>MD SHARAK HOSSAIN</h3>
+                        <p>Project Manager & Developer</p>
+                    </div>
+                    <div class="team-member">
+                        <h3>SUJAN DAHAL</h3>
+                        <p>Backend Developer</p>
+                    </div>
+                    <div class="team-member">
+                        <h3>YUEFENG YU</h3>
+                        <p>Frontend Developer</p>
+                    </div>
+                </div>
+
+                <!-- Page Number -->
+                <div class="page-number">
+                    <p>Page: 6 of 8</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+        </div>
+    </footer>
+
+       <script src="jsscript.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAuthLinks();
+        });
+    </script>
+</body>
+</html>

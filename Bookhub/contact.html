@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - BookHub Australia</title>
+    <link rel="stylesheet" href="cssstyle.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Australia</h2>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="top10.html">Top 10 Books</a></li>
+                    <li><a href="online.html">Online Books</a></li>
+                    <li><a href="printed.html">Printed Books</a></li>
+                    <li><a href="publishers.html">Publishers</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html" class="active">Contact</a></li>
+                    <li id="auth-links">
+                        <!-- Dynamically populated by JavaScript -->
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Contact Us</h1>
+            </div>
+        </section>
+
+        <section class="contact-content">
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h2>Get in Touch</h2>
+                        <div class="contact-item">
+                            <h3>📧 Email</h3>
+                            <p>info@bookhub.au</p>
+                        </div>
+                        <div class="contact-item">
+                            <h3>📞 Phone</h3>
+                            <p>+61 2 1234 5678</p>
+                        </div>
+                        <div class="contact-item">
+                            <h3>📍 Address</h3>
+                            <p>123 Book Street, Sydney NSW 2000, Australia</p>
+                        </div>
+                        <div class="contact-item">
+                            <h3>🕒 Business Hours</h3>
+                            <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                            <p>Saturday: 10:00 AM - 4:00 PM</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-container">
+                        <h2>Send us a Message</h2>
+                        <form id="contactForm" class="contact-form">
+                            <div class="form-group">
+                                <input type="text" id="contact-name" placeholder="Your Name" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="contact-email" placeholder="Your Email" required>
+                            </div>
+                            <div class="form-group">
+                                <select id="contact-subject" required>
+                                    <option value="">Select Subject</option>
+                                    <option value="general">General Inquiry</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="suggestion">Book Suggestion</option>
+                                    <option value="partnership">Partnership</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="contact-message" placeholder="Your Message" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="auth-button">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Page Number -->
+                <div class="page-number">
+                    <p>Page: 7 of 8</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 BookHub Australia. All rights reserved.</p>
+        </div>
+    </footer>
+
+              <script src="jsscript.js"></script>
+    <script>
+        // Contact form function directly in the HTML
+        async function submitContactForm(formData) {
+            try {
+                const response = await fetch('contact.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('Contact form error:', error);
+                return { 
+                    success: false, 
+                    message: 'Network error occurred' 
+                };
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAuthLinks();
+            
+            document.getElementById('contactForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    name: document.getElementById('contact-name').value.trim(),
+                    email: document.getElementById('contact-email').value.trim(),
+                    subject: document.getElementById('contact-subject').value,
+                    message: document.getElementById('contact-message').value.trim()
+                };
+                
+                // Validation
+                if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                if (!formData.email.includes('@')) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+                
+                const button = this.querySelector('button[type="submit"]');
+                const originalText = button.textContent;
+                
+                button.textContent = 'Sending...';
+                button.disabled = true;
+                
+                try {
+                    const result = await submitContactForm(formData);
+                    
+                    if (result.success) {
+                        alert(result.message);
+                        this.reset();
+                    } else {
+                        const errorMsg = result.errors ? result.errors.join(', ') : result.message;
+                        alert('Failed to send message: ' + errorMsg);
+                    }
+                } catch (error) {
+                    alert('Error sending message: ' + error.message);
+                } finally {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

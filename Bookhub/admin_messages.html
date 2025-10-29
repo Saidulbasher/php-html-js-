@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Messages</title>
+    <link rel="stylesheet" href="cssstyle.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .admin-nav {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        .admin-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        .admin-nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .admin-nav a:hover, .admin-nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+        .message-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        .message-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .reply-form {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            display: none;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>BookHub Admin</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Back to Site</a></li>
+                    <li><a href="admin_dashboard.html">Dashboard</a></li>
+                    <li><a href="admin_messages.html" class="active">Messages</a></li>
+                    <li><a href="admin_books.html">Books</a></li>
+                    <li><a href="admin_publishers.html">Publishers</a></li>
+                    <li><a href="admin_comments.html">Comments</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Contact Messages</h1>
+                <p>Manage all customer messages and inquiries</p>
+            </div>
+        </section>
+
+        <section class="admin-container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-messages">0</div>
+                    <div>Total Messages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="unread-messages">0</div>
+                    <div>Unread Messages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="today-messages">0</div>
+                    <div>Today's Messages</div>
+                </div>
+            </div>
+
+            <div id="messages-container">
+                <!-- Messages will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function loadMessages() {
+            try {
+                const response = await fetch('admin_get_messages.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const messages = result.messages;
+                    const container = document.getElementById('messages-container');
+                    
+                    // Update stats
+                    document.getElementById('total-messages').textContent = messages.length;
+                    document.getElementById('unread-messages').textContent = messages.filter(m => !m.is_read).length;
+                    document.getElementById('today-messages').textContent = messages.filter(m => {
+                        const today = new Date().toDateString();
+                        const msgDate = new Date(m.created_at).toDateString();
+                        return today === msgDate;
+                    }).length;
+                    
+                    if (messages.length === 0) {
+                        container.innerHTML = '<div class="message-card">No messages found.</div>';
+                        return;
+                    }
+                    
+                    container.innerHTML = messages.map(msg => `
+                        <div class="message-card">
+                            <div class="message-header">
+                                <div>
+                                    <h3>${msg.subject}</h3>
+                                    <p><strong>From:</strong> ${msg.name} (${msg.email})</p>
+                                    <p><strong>Date:</strong> ${new Date(msg.created_at).toLocaleString()}</p>
+                                    ${!msg.is_read ? '<span style="background: var(--primary); color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem;">NEW</span>' : ''}
+                                </div>
+                                <div class="message-actions">
+                                    <button class="btn btn-primary" onclick="replyToMessage('${msg.email}', 'Re: ${msg.subject}')">Reply</button>
+                                    <button class="btn btn-success" onclick="markAsRead(${msg.id})">Mark Read</button>
+                                    <button class="btn btn-danger" onclick="deleteMessage(${msg.id})">Delete</button>
+                                </div>
+                            </div>
+                            <p>${msg.message}</p>
+                            <div class="reply-form" id="reply-form-${msg.id}">
+                                <textarea id="reply-text-${msg.id}" placeholder="Type your reply here..." rows="4" style="width: 100%; margin-bottom: 1rem;"></textarea>
+                                <button class="btn btn-primary" onclick="sendReply(${msg.id})">Send Reply</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    alert('Error loading messages: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                alert('Error loading messages');
+            }
+        }
+
+        function replyToMessage(email, subject) {
+            const replyText = prompt(`Reply to: ${email}\nSubject: ${subject}\n\nEnter your reply:`);
+            if (replyText) {
+                // Here you would typically send an email
+                alert(`Reply sent to ${email}\n\nMessage: ${replyText}`);
+                // In real implementation, you would call an API to send email
+            }
+        }
+
+        function markAsRead(messageId) {
+            fetch(`admin_mark_read.php?id=${messageId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        loadMessages(); // Reload messages
+                    }
+                });
+        }
+
+        function deleteMessage(messageId) {
+            if (confirm('Are you sure you want to delete this message?')) {
+                fetch(`admin_delete_message.php?id=${messageId}`)
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            loadMessages(); // Reload messages
+                        }
+                    });
+            }
+        }
+
+        function sendReply(messageId) {
+            const replyText = document.getElementById(`reply-text-${messageId}`).value;
+            if (!replyText.trim()) {
+                alert('Please enter a reply message');
+                return;
+            }
+            
+            // Here you would send the reply via email
+            alert(`Reply sent!\n\nMessage: ${replyText}`);
+            document.getElementById(`reply-text-${messageId}`).value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadMessages);
+    </script>
+</body>
+</html>
